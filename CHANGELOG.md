@@ -1,5 +1,88 @@
 # Versionsverlauf
 
+## 2.1.0 — 2026-12-14
+
+- Dynamo Dresden: Tore ohne Spielminute (OpenLigaDB liefert `null`) lassen die Karte
+  nicht mehr ausfallen.
+- DEB-Frauen: Ein Spielplan ohne konkrete Paarungen zeigt einen Hinweis statt eines Fehlers.
+- MotoGP: In der Winterpause werden Testfahrten als nächste Termine gezeigt und das
+  letzte Rennen stammt notfalls aus der Vorsaison.
+- DFB/DEB: Vergangene Termine ohne Ergebnis erscheinen nicht mehr als „anstehend“.
+- Bei Quellenausfall bleibt der letzte bekannte Stand einer Karte sichtbar (Hinweis „Quelle gestört“).
+- `/api/v1/health` meldet Version, Laufzeit und Fehler je Team; Saisonwechsel nutzt deutsche Zeit.
+- Neustart-Endpunkt prüft die Herkunft exakt; Fokus kehrt nach dem Schließen des Detailfensters zurück.
+
+## 2.0.10 — 2026-10-24
+
+- Der vorhandene Neustart des Website-Gate startet nun auch die Liveticker-API
+  kontrolliert neu. Damit steht der neue Web-Neustart auch nach einem Altprozess
+  zuverlässig zur Verfügung.
+
+## 2.0.9 — 2026-10-24
+
+- Im API-Bereich der geschützten Liveticker-Seite gibt es nun „API neu starten“.
+  Der Dialog verlangt eine ausdrückliche Bestätigung und löst anschließend den
+  kontrollierten NAS-Neustart mit Protokolleintrag aus.
+
+## 2.0.8 — 2026-10-24
+
+- Der NAS-Startablauf führt für die Liveticker-API nun einen echten Neustart
+  aus. Ein gesund antwortender Altprozess kann damit keine neuen API-Felder
+  (wie Tabellenplatz und Logos) mehr verdecken.
+
+## 2.0.7 — 2026-10-24
+
+- Teamkarten und Detailansichten zeigen den aktuellen Tabellenplatz, Punkte,
+  Spiele und die Anzahl der Ligateams für NHL, Liiga, PENNY DEL, DEL2,
+  Bundesliga und 2. Bundesliga.
+- Der Tabellenplatz wird aus offiziellen Ranglisten bezogen und nicht aus der
+  letzten Ergebnisserie abgeleitet.
+
+## 2.0.6 — 2026-10-24
+
+- Browser-Fallback für alle 37 Mannschaften ergänzt, deren Felder vom noch
+  laufenden älteren API-Prozess leer ausgeliefert werden. Damit zeigen auch
+  historische Detailspiele — etwa gegen die Starbulls Rosenheim — ihr echtes
+  Vereinslogo ohne einen Serverneustart.
+
+## 2.0.5 — 2026-10-24
+
+- Vollständiger Logo-Audit über die angebundenen Spielpläne: Vereins-, Gegner-
+  und Länderbilder werden nun auch für historische, internationale und
+  Fallback-Ansetzungen durchgängig ergänzt.
+- Straubing-Gegner aus dem vollständigen Plan (inklusive Mountfield, Motor
+  České Budějovice und Black Wings Linz) erhalten eigene Bildzuordnungen.
+- Unbekannte Straubing-Kürzel können nicht mehr versehentlich die HTML-Startseite
+  als Bild-URL ausliefern; stattdessen greift sauber der sichtbare Browser-Badge.
+
+## 2.0.4 — 2026-10-24
+
+- Große Kartenlogos werden nun aus der aktuellen Begegnung abgeleitet, wenn
+  das API-Teamobjekt noch kein eigenes Logo enthält.
+- Verlässliche Fallback-Zuordnungen für Straubing, Augsburg, Dresden, Freiburg
+  und Länderflaggen ergänzen die Live-Daten ohne Serverneustart.
+
+## 2.0.3 — 2026-10-24
+
+- Vereinslogos für Straubing und Gegner sowie DEL2-Spiele wieder in die
+  Python-Parser übernommen.
+- Marc Márquez verwendet ein Fahrerportrait; fehlende oder nicht erreichbare
+  externe Logos werden im Browser als eindeutige Team-Badges dargestellt.
+
+## 2.0.2 — 2026-10-24
+
+- Langsame externe Quellen aktualisieren den Python-Snapshot nun im Hintergrund.
+  Bereits vorhandene Ticker-Daten werden ohne Wartezeit ausgeliefert.
+- Die Oberfläche fragt bei einem leeren Start-Snapshot nach fünf Sekunden
+  erneut an, statt bis zum normalen Aktualisierungsintervall zu warten.
+
+## 2.0.1 — 2026-10-24
+
+- Korrektur für fehlende nächste Termine: API und Browser verwenden nun
+  einheitlich den ersten Eintrag aus `upcoming`, falls `next` fehlt.
+- Dadurch erscheinen Karten und Agenda wieder identisch, auch während ein
+  älterer API-Prozess noch einen gecachten Snapshot ausliefert.
+
 ## 2.0.0 — 2026-10-24
 
 - Komplettes Server-, API-, Cache-, Datenquellen- und Logging-Backend von Node.js nach Python 3 migriert.

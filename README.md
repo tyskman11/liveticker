@@ -6,6 +6,18 @@ The detail view archives the ten most recently completed games. When available, 
 
 The folder can be served statically. For a complete local installation, `python3 server.py` starts the website and API together on port 5056. The frontend uses this API when available.
 
+## First local installation
+
+The project runs with Python 3.9+ and the standard library only:
+
+```text
+git clone https://github.com/tyskman11/liveticker.git
+cd liveticker
+python server.py
+```
+
+Open `http://127.0.0.1:5056/`. No accounts, tokens, databases, or private sports-data credentials are included or required. The application retrieves publicly available sports information when a request is made.
+
 ## Files
 
 - `index.html`, `style.css`, `app.js` — presentation and browser behaviour
@@ -25,4 +37,4 @@ In the browser, `window.Liveticker.buildAll()` refreshes the complete view. Brow
 
 Open `http://localhost:5056/` locally, or `http://NAS-IP:5056/` on the NAS. The first API request can take a few seconds while remote sports data is fetched. In static mode, NHL, DEL2, and MotoGP requests still require the configured reverse proxies.
 
-Source-file changes are reflected immediately; clear the browser cache if needed. When modifying proxy sources in `gate/native-server.js`, reload the native gate on the NAS with `sh start-websites.sh`. Reloading the webpage alone is not sufficient.
+Source-file changes are reflected immediately; clear the browser cache if needed. After changing `server.py`, restart the API with `sh control-api.sh restart`. Reloading the webpage alone is not sufficient.
