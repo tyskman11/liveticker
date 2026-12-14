@@ -1,5 +1,11 @@
 # Versionsverlauf
 
+## 2.1.1 — 2026-12-14
+
+- Eislöwen-Tabelle kommt aus der offiziellen DEL2-Tabelle (del-2.org) statt aus
+  OpenLigaDB, die dort unvollständige Spielstände lieferte. OpenLigaDB bleibt Rückfall.
+- Neustart-Endpunkt akzeptiert die öffentliche Adresse über `X-Forwarded-Host`.
+
 ## 2.1.0 — 2026-12-14
 
 - Dynamo Dresden: Tore ohne Spielminute (OpenLigaDB liefert `null`) lassen die Karte

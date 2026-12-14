@@ -239,6 +239,19 @@ def build_motogp(t):
 
 BUILDERS={'nhl':build_nhl,'oldb':build_oldb,'dfb':build_dfb,'deb':build_deb,'liiga':build_liiga,'straubing':build_straubing,'del2':build_del2,'motogp':build_motogp}
 
+def del2_table(club):
+  """Offizielle DEL2-Tabelle (del-2.org); OpenLigaDB liefert dort unvollständige Spielstände."""
+  html=cached('del2-table',120,lambda:fetch('https://www.del-2.org/tabelle/')); rows=[]
+  for tr in re.findall(r'<tbody>(.*?)</tbody>',html,re.S|re.I)[:1]:
+    for row in re.findall(r'<tr[^>]*>(.*?)</tr>',tr,re.S|re.I):
+      tds=re.findall(r'<td[^>]*>(.*?)</td>',row,re.S|re.I)
+      if len(tds)<7: continue
+      name=text((re.search(r'<span class="d-none d-md-inline">(.*?)</span>',tds[2],re.S) or [0,tds[2]])[1])
+      try: rows.append((name,int(text(tds[3])),int(text(tds[6]))))
+      except ValueError: continue
+  row=next((x for x in rows if x[0]==club),None)
+  if not row: return None
+  return {'pos':rows.index(row)+1,'total':len(rows),'points':row[2],'games':row[1],'label':'Tabellenplatz'}
 def table_standing(t):
   """Liest den echten Tabellenplatz passend zur Liga ein, nie aus Formwerten schätzen."""
   try:
@@ -253,6 +266,11 @@ def table_standing(t):
       row=next((x for x in rows if x.get('teamName')==t.get('club')),None)
       if row:
         return {'pos':int(row.get('liveRanking') or row.get('ranking') or 0),'total':len(rows),'points':row.get('livePoints',row.get('points',0)),'games':row.get('liveGames',row.get('games',0)),'label':'Tabellenplatz'}
+    if t['id']=='eisloewen':
+      try:
+        row=del2_table(t['club'])
+        if row: return row
+      except RuntimeError as e: event('warning','DEL2-Tabelle nicht erreichbar, Rückfall OpenLigaDB',error=str(e))
     league={'bayern':'bl1','dynamo':'bl2','eisloewen':'DEL2','straubing':'del'}.get(t['id'])
     if league:
       year=oldb_season(league)
@@ -329,7 +347,7 @@ def ticker():
       if SNAP.get('value'): return SNAP['value']
   return {'updated':now(),'teams':[]}
 
-DOCS={'name':'Liveticker API','version':'2.1.0','runtime':'Python 3 Standard Library','endpoints':{'GET /api/v1/ticker':'all teams and game data','GET /api/v1/teams':'team overview','GET /api/v1/teams/{id}':'one team','GET /api/v1/live':'currently live games','GET /api/v1/next':'upcoming fixtures','GET /api/v1/health':'service status (version, uptime, per-team errors)','POST /api/v1/admin/restart':'restart API after explicit confirmation'}}
+DOCS={'name':'Liveticker API','version':'2.1.1','runtime':'Python 3 Standard Library','endpoints':{'GET /api/v1/ticker':'all teams and game data','GET /api/v1/teams':'team overview','GET /api/v1/teams/{id}':'one team','GET /api/v1/live':'currently live games','GET /api/v1/next':'upcoming fixtures','GET /api/v1/health':'service status (version, uptime, per-team errors)','POST /api/v1/admin/restart':'restart API after explicit confirmation'}}
 MIME={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'}
 class Handler(BaseHTTPRequestHandler):
   server_version='LivetickerPython/2.0'; protocol_version='HTTP/1.1'
