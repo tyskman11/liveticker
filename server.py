@@ -345,8 +345,9 @@ class Handler(BaseHTTPRequestHandler):
       if length > 512: raise ValueError('request too large')
       payload=json.loads(self.rfile.read(length) or b'{}')
       if payload.get('confirm') != 'restart': self.send_json(400,{'error':'confirmation required'}); return
-      origin=self.headers.get('Origin',''); host=self.headers.get('Host','')
-      if origin and host and urlparse(origin).netloc != host: self.send_json(403,{'error':'origin not allowed'}); return
+      origin=self.headers.get('Origin',''); hosts={self.headers.get('Host',''),self.headers.get('X-Forwarded-Host','').split(',')[0].strip()}-{''}
+      # Hinter dem Reverse-Proxy ist `Host` intern; die öffentliche Adresse steht in X-Forwarded-Host.
+      if origin and urlparse(origin).netloc not in hosts: self.send_json(403,{'error':'origin not allowed'}); return
     except (ValueError,json.JSONDecodeError): self.send_json(400,{'error':'invalid request'}); return
     self.send_json(202,{'ok':True,'message':'Neustart wird ausgeführt'})
     event('info','Neustart über Oberfläche angefordert',remote=self.client_address[0])
